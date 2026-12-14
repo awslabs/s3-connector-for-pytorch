@@ -501,12 +501,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "is_ci"
-version = "1.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7655c9839580ee829dfacba1d1278c2b7883e50a277ff7541299489d6bdfdc45"
-
-[[package]]
 name = "itertools"
 version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -664,9 +658,9 @@ checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
 
 [[package]]
 name = "mountpoint-s3-client"
-version = "0.22.1"
+version = "0.24.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b3715749f57280a2fecf89b7ff55fc2908092e2715d12c64bf669ec8bd9d46e5"
+checksum = "394a29d1901c6fcb4bcc4f07be55af4858497cc00caf7fb919db6f93b9b552ea"
 dependencies = [
  "async-io",
  "async-lock",
@@ -688,7 +682,6 @@ dependencies = [
  "regex",
  "serde_json",
  "static_assertions",
- "supports-color",
  "thiserror 2.0.21",
  "time",
  "tracing",
@@ -698,9 +691,9 @@ dependencies = [
 
 [[package]]
 name = "mountpoint-s3-crt"
-version = "0.16.2"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "46a29f3a5076a26c1e64c26a390eedade85e1ad27909328b2fdb67ec610f83fd"
+checksum = "71924b2d849ceff9a07dc04be6a8bf206d9b91549545b71c7d95eceaecb44a12"
 dependencies = [
  "futures",
  "libc",
@@ -712,9 +705,9 @@ dependencies = [
 
 [[package]]
 name = "mountpoint-s3-crt-sys"
-version = "0.17.1"
+version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "508542d0dab7f1da8aab8a9d4f60f5546b59fe01763f0e9dd48d12f51cf67824"
+checksum = "141d5eca5b7e5f869540becc5ea422b4db9a72cf4796143e009185e04cf919d6"
 dependencies = [
  "bindgen",
  "cc",
@@ -1030,7 +1023,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1151,15 +1144,6 @@ name = "static_assertions"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
-
-[[package]]
-name = "supports-color"
-version = "3.0.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c64fc7232dd8d2e4ac5ce4ef302b1d81e0b80d055b9d77c7c4f51f6aa4c867d6"
-dependencies = [
- "is_ci",
-]
 
 [[package]]
 name = "syn"
