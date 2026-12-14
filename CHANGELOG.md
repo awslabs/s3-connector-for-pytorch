@@ -4,11 +4,20 @@
 * Add `requester_pays` option to `S3ClientConfig` to access Requester Pays buckets via the `x-amz-request-payer` header (#435)
 
 ### Bug fixes
+* Consume mountpoint-s3-client changes with support for AWS profiles that use `role_arn` with `web_identity_token_file` (common in EKS IRSA setups), directly or through `source_profile` (awslabs/aws-c-auth#298)
+* Fix `max_attempts` in `S3ClientConfig` and the `AWS_MAX_ATTEMPTS` environment variable: a value of 1 still retried failed requests, and values above 64 made client creation panic (awslabs/mountpoint-s3#1996, awslabs/mountpoint-s3#2010)
+* Fix the default credentials provider chain, used when no `profile` is set, switching to a different AWS credentials source when the one in use fails to refresh credentials. Requests now fail until that source recovers (awslabs/mountpoint-s3#2049)
 
 ### Other changes
 * Bump PyO3 from 0.27.2 to 0.29.0
+* Bump mountpoint-s3-client from 0.14.1 to 0.24.0 and mountpoint-s3-crt-sys from 0.13.0 to 0.18.1, which makes `requester_pays` also apply to `CopyObject` (#438)
+* The client now uses at most 96 event loop threads by default, instead of one for every two vCPUs, so it uses fewer threads on instances with more than 192 vCPUs (awslabs/mountpoint-s3#2083)
 
 ### Breaking changes
+* Reading from a closed `SequentialS3Reader` now raises `ValueError`, as with other file objects, instead of reading on from the old stream
+* A partially-read stream that is kept open can stall other requests on the same client until it is read to the end or closed. GET data is now served from the CRT memory pool instead of being copied, which bounds memory use, but data that has not been read yet counts against the pool. Close readers that you have not read to the end once you no longer need them (awslabs/mountpoint-s3#1481)
+* `copy_object` on `S3Client` and `MountpointS3Client` now percent-encodes the source key, as it already did the destination key. Pass the plain key: a source key that you percent-encoded yourself is now encoded twice. This fixes copies of plain source keys with non-ASCII characters, spaces, `+`, `#`, `?` or a `%` followed by two hexadecimal digits, which used to fail (awslabs/mountpoint-s3#2077)
+* The client now fails with `S3Exception` when the `AWS_MAX_ATTEMPTS` environment variable is set to anything but a positive integer. Previously `0` gave 4 attempts and other values were ignored (awslabs/mountpoint-s3#1996)
 
 ## v1.5.0 (February 20, 2026)
 

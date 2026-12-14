@@ -133,31 +133,31 @@ def test_rename_raises_when_retries_fail(caplog):
 
 
 @pytest.mark.parametrize(
-    "source_path,expected_path",
+    "src_key",
     [
-        # Basic cases
-        ("simple/path", "simple/path"),
-        ("", ""),
-        (None, None),
-        # Special characters
-        ("path with spaces/file.txt", "path%20with%20spaces/file.txt"),
-        ("special&?=chars", "special%26%3F%3Dchars"),
-        # Unicode characters
-        ("path/測試/файл", "path/%E6%B8%AC%E8%A9%A6/%D1%84%D0%B0%D0%B9%D0%BB"),
-        # Multiple segments with special chars
-        (
-            "path with spaces/file name?/special&.txt",
-            "path%20with%20spaces/file%20name%3F/special%26.txt",
-        ),
-        # Reserved characters
-        ("path+plus/hash#tag", "path%2Bplus/hash%23tag"),
-        ("path@email/dollar$", "path%40email/dollar%24"),
-        # Multiple consecutive slashes (if handled)
-        ("path//double/slash", "path//double/slash"),
+        "path with spaces/file.txt",
+        "special&?=chars",
+        "path/測試/файл",
+        "path+plus/hash#tag",
+        "path@email/dollar$",
+        "percent%41escape",
+        "test_[+re.name]!@£$%^&*_(src)/.metadata",
     ],
 )
-def test_escape_path(source_path, expected_path):
-    assert S3FileSystem._escape_path(source_path) == expected_path
+def test_rename_passes_plain_source_key(src_key):
+    # The client percent-encodes the copy source key itself, so rename must pass it unencoded.
+    dst_key = "dst_key.txt"
+    src_path = _build_s3_uri(TEST_BUCKET, src_key)
+    dst_path = _build_s3_uri(TEST_BUCKET, dst_key)
+
+    mock_client = MockS3Client(TEST_REGION, TEST_BUCKET)
+    mock_client.add_object(src_key, TEST_DATA)
+    s3fs = S3FileSystem(TEST_REGION, mock_client)
+
+    s3fs.rename(src_path, dst_path)
+
+    assert s3fs.exists(src_path) is False
+    assert s3fs.exists(dst_path) is True
 
 
 @pytest.mark.skip(reason="method not implemented (no-op)")
