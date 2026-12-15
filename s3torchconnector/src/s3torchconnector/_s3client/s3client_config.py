@@ -23,6 +23,8 @@ class S3ClientConfig:
     requester_pays(bool): Set to true to send the `x-amz-request-payer: requester` header on all
         S3 requests, enabling access to Requester Pays buckets. Cannot be combined with
         unsigned=True (requester pays requires authenticated requests).
+    max_active_connections(int): Optional cap on active connections shared by requests on
+        this client. It can lower the limit derived from throughput_target_gbps, not raise it.
     """
 
     throughput_target_gbps: float = 10.0
@@ -32,8 +34,12 @@ class S3ClientConfig:
     max_attempts: int = 10
     profile: Optional[str] = None
     requester_pays: bool = False
+    max_active_connections: Optional[int] = None
 
     def __post_init__(self):
+        limit = self.max_active_connections
+        if limit is not None and (type(limit) is not int or not 1 <= limit < 2**32):
+            raise ValueError("max_active_connections must be a positive 32-bit integer")
         if self.requester_pays and self.unsigned:
             raise ValueError(
                 "requester_pays=True requires authenticated requests and cannot be combined with unsigned=True. "

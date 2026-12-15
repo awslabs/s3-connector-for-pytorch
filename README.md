@@ -49,6 +49,10 @@ To use a specific AWS profile configured in `~/.aws/config` and `~/.aws/credenti
 
 For a more detailed configuration guide, see [AWS CLI docs](https://docs.aws.amazon.com/cli/v1/userguide/cli-configure-files.html).
 
+For distributed checkpoints, pass `s3client_config=S3ClientConfig(max_active_connections=2)` to `S3StorageWriter` or `S3StorageReader` to limit each client to two active connections.
+The cap applies per client, not across ranks, and can only lower the limit derived from `throughput_target_gbps`.
+Omit it to keep the default behavior.
+
 ### Examples
 
 [API docs](http://awslabs.github.io/s3-connector-for-pytorch) are showing API of the public components. 

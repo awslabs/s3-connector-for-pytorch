@@ -145,6 +145,7 @@ class S3Client:
             force_path_style=self._s3client_config.force_path_style,
             max_attempts=self._s3client_config.max_attempts,
             requester_pays=self._s3client_config.requester_pays,
+            max_active_connections=self._s3client_config.max_active_connections,
         )
 
     def get_object(

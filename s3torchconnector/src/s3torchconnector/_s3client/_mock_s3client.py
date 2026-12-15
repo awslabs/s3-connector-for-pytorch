@@ -41,6 +41,7 @@ class MockS3Client(S3Client):
             force_path_style=self.s3client_config.force_path_style,
             max_attempts=self.s3client_config.max_attempts,
             requester_pays=self.s3client_config.requester_pays,
+            max_active_connections=self.s3client_config.max_active_connections,
         )
 
     def add_object(self, key: str, data: bytes) -> None:
