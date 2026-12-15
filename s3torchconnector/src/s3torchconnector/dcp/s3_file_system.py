@@ -5,7 +5,6 @@ import dataclasses
 import io
 import logging
 import os
-import urllib.parse
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -169,8 +168,6 @@ class S3FileSystem(FileSystemBase):
         new_path_str = _path_or_str_to_str(new_path)
 
         old_bucket, old_key = parse_s3_uri(old_path_str)
-        escaped_old_key = self._escape_path(old_key)
-        logger.debug("rename: escaped version of the source key: %s", escaped_old_key)
         new_bucket, new_key = parse_s3_uri(new_path_str)
 
         if old_bucket != new_bucket:
@@ -180,7 +177,7 @@ class S3FileSystem(FileSystemBase):
 
         self._client.copy_object(
             src_bucket=old_bucket,
-            src_key=escaped_old_key,
+            src_key=old_key,
             dst_bucket=new_bucket,
             dst_key=new_key,
         )
@@ -242,23 +239,6 @@ class S3FileSystem(FileSystemBase):
         Will retry a maximum of 3 times, only for `S3Exception`s, and wait between retries. It will reraise the caught
         exception too, and logs retries and final error, if any."""
         self._client.delete_object(bucket_name, old_key)
-
-    @staticmethod
-    def _escape_path(string):
-        """URL-encodes path segments while preserving '/' separators using urllib.parse.quote().
-
-        Args:
-            string (str): URL path string to escape
-
-        Returns:
-            str: Path string with each segment percent-encoded, separators preserved
-        """
-        if not string:
-            return string
-        parts = []
-        for part in string.split("/"):
-            parts.append(urllib.parse.quote(part, safe=""))
-        return "/".join(parts)
 
 
 @dataclass

@@ -53,13 +53,7 @@ impl PyMockClient {
         max_attempts: usize,
         requester_pays: bool,
     ) -> PyMockClient {
-        let unordered_list_seed: Option<u64> = None;
-        let config = MockClientConfig {
-            bucket,
-            part_size,
-            unordered_list_seed,
-            ..Default::default()
-        };
+        let config = MockClientConfig::default().bucket(bucket).part_size(part_size);
         let mock_client = Arc::new(MockClient::new(config));
 
         PyMockClient {

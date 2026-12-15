@@ -18,8 +18,9 @@ built = "0.7"
 [dependencies]
 pyo3 = "0.29.0"
 futures = "0.3.28"
-mountpoint-s3-client = { version = "0.14.1", features = ["mock"] }
-mountpoint-s3-crt-sys = { version = "0.13.0" }
+# Pin awslabs/mountpoint-s3#2105 until the client cap is released.
+mountpoint-s3-client = { git = "https://github.com/awslabs/mountpoint-s3.git", rev = "0387a9bf2e99f4515477554b632ce70c98878839", features = ["mock"] }
+mountpoint-s3-crt-sys = { git = "https://github.com/awslabs/mountpoint-s3.git", rev = "0387a9bf2e99f4515477554b632ce70c98878839" }
 log = "0.4.20"
 tracing = { version = "0.1.40", default-features = false, features = ["std", "log"] }
 tracing-subscriber = { version = "0.3.20", features = ["fmt", "env-filter"]}
