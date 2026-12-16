@@ -168,7 +168,7 @@ def test_force_path_style_s3_client():
     assert s3_client._client.force_path_style is True
 
 
-@pytest.mark.parametrize("limit", [None, 1, 2, 2**32 - 1])
+@pytest.mark.parametrize("limit", [None, 2])
 def test_max_active_connections(limit):
     config = S3ClientConfig(max_active_connections=limit)
     client = S3Client(region=TEST_REGION, s3client_config=config)

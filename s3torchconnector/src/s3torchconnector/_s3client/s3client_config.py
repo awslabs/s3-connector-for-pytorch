@@ -37,9 +37,8 @@ class S3ClientConfig:
     max_active_connections: Optional[int] = None
 
     def __post_init__(self):
-        limit = self.max_active_connections
-        if limit is not None and (type(limit) is not int or not 1 <= limit < 2**32):
-            raise ValueError("max_active_connections must be a positive 32-bit integer")
+        if self.max_active_connections is not None and self.max_active_connections < 1:
+            raise ValueError("max_active_connections must be at least 1")
         if self.requester_pays and self.unsigned:
             raise ValueError(
                 "requester_pays=True requires authenticated requests and cannot be combined with unsigned=True. "

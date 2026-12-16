@@ -658,8 +658,8 @@ checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
 
 [[package]]
 name = "mountpoint-s3-client"
-version = "0.24.1"
-source = "git+https://github.com/awslabs/mountpoint-s3.git?rev=0387a9bf2e99f4515477554b632ce70c98878839#0387a9bf2e99f4515477554b632ce70c98878839"
+version = "0.24.0"
+source = "git+https://github.com/awslabs/mountpoint-s3.git?rev=80cf5bcda65633682b86b7c74068af4cfe325a53#80cf5bcda65633682b86b7c74068af4cfe325a53"
 dependencies = [
  "async-io",
  "async-lock",
@@ -691,7 +691,7 @@ dependencies = [
 [[package]]
 name = "mountpoint-s3-crt"
 version = "0.18.0"
-source = "git+https://github.com/awslabs/mountpoint-s3.git?rev=0387a9bf2e99f4515477554b632ce70c98878839#0387a9bf2e99f4515477554b632ce70c98878839"
+source = "git+https://github.com/awslabs/mountpoint-s3.git?rev=80cf5bcda65633682b86b7c74068af4cfe325a53#80cf5bcda65633682b86b7c74068af4cfe325a53"
 dependencies = [
  "futures",
  "libc",
@@ -704,7 +704,7 @@ dependencies = [
 [[package]]
 name = "mountpoint-s3-crt-sys"
 version = "0.18.1"
-source = "git+https://github.com/awslabs/mountpoint-s3.git?rev=0387a9bf2e99f4515477554b632ce70c98878839#0387a9bf2e99f4515477554b632ce70c98878839"
+source = "git+https://github.com/awslabs/mountpoint-s3.git?rev=80cf5bcda65633682b86b7c74068af4cfe325a53#80cf5bcda65633682b86b7c74068af4cfe325a53"
 dependencies = [
  "bindgen",
  "cc",
