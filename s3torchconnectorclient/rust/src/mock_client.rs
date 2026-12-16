@@ -3,6 +3,7 @@
  * // SPDX-License-Identifier: BSD
  */
 
+use std::num::NonZeroU32;
 use std::sync::Arc;
 
 use mountpoint_s3_client::mock_client::{MockClient, MockClientConfig, MockObject};
@@ -35,12 +36,14 @@ pub struct PyMockClient {
     max_attempts: usize,
     #[pyo3(get)]
     pub(crate) requester_pays: bool,
+    #[pyo3(get)]
+    pub(crate) max_active_connections: Option<NonZeroU32>,
 }
 
 #[pymethods]
 impl PyMockClient {
     #[new]
-    #[pyo3(signature = (region, bucket, throughput_target_gbps = 10.0, part_size = 8 * 1024 * 1024, user_agent_prefix="mock_client".to_string(), unsigned=false, force_path_style=false, max_attempts=10, requester_pays=false))]
+    #[pyo3(signature = (region, bucket, throughput_target_gbps = 10.0, part_size = 8 * 1024 * 1024, user_agent_prefix="mock_client".to_string(), unsigned=false, force_path_style=false, max_attempts=10, requester_pays=false, max_active_connections=None))]
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         region: String,
@@ -52,14 +55,9 @@ impl PyMockClient {
         force_path_style: bool,
         max_attempts: usize,
         requester_pays: bool,
+        max_active_connections: Option<NonZeroU32>,
     ) -> PyMockClient {
-        let unordered_list_seed: Option<u64> = None;
-        let config = MockClientConfig {
-            bucket,
-            part_size,
-            unordered_list_seed,
-            ..Default::default()
-        };
+        let config = MockClientConfig::default().bucket(bucket).part_size(part_size);
         let mock_client = Arc::new(MockClient::new(config));
 
         PyMockClient {
@@ -71,7 +69,8 @@ impl PyMockClient {
             unsigned,
             force_path_style,
             max_attempts,
-            requester_pays
+            requester_pays,
+            max_active_connections,
         }
     }
 
@@ -88,6 +87,7 @@ impl PyMockClient {
             self.mock_client.clone(),
             None,
             self.requester_pays,
+            self.max_active_connections,
         )
     }
 

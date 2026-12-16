@@ -192,6 +192,10 @@ DCP.load(
 model.load_state_dict(model_state_dict)
 ```
 
+Each rank has its own S3 client, and each client may open 10 or more connections during a save or load.
+To lower that, pass `s3client_config=S3ClientConfig(max_active_connections=2)` to `S3StorageWriter` and `S3StorageReader`.
+The cap is per client and can only lower the limit derived from `throughput_target_gbps`.
+
 ## S3 Prefix Strategies for Distributed Checkpointing
 
 S3StorageWriter implements various prefix strategies to optimize checkpoint organization in S3 buckets.
