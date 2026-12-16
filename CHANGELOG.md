@@ -7,6 +7,7 @@
 
 ### Other changes
 * Bump PyO3 from 0.27.2 to 0.29.0
+* Update `mountpoint-s3-client` from 0.14.1 to 0.24.0. The default credentials provider chain now stays on the first provider that returns credentials.
 
 ### Breaking changes
 
