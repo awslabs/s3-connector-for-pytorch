@@ -2,6 +2,7 @@
 
 ### New features
 * Add `requester_pays` option to `S3ClientConfig` to access Requester Pays buckets via the `x-amz-request-payer` header (#435)
+* Add `max_active_connections` option to `S3ClientConfig` to cap the active connections of each S3 client (#454)
 
 ### Bug fixes
 
