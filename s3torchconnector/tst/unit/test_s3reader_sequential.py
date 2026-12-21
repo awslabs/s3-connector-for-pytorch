@@ -61,13 +61,14 @@ def test_s3reader_prefetch(stream):
     assert s3reader._stream is stream
 
 
-def test_s3reader_close_releases_stream():
+def test_s3reader_close_releases_stream_and_buffer():
     s3reader = create_sequential_s3reader([b"1", b"2", b"3"])
     assert s3reader.read(1) == b"1"
     assert s3reader._stream is not None
     s3reader.close()
     assert s3reader.closed
     assert s3reader._stream is None
+    assert s3reader._buffer.closed
 
 
 @pytest.mark.parametrize(
@@ -77,9 +78,10 @@ def test_s3reader_close_releases_stream():
         lambda s3reader: s3reader.read(),
         lambda s3reader: s3reader.readinto(bytearray(1)),
         lambda s3reader: s3reader.seek(3),
+        lambda s3reader: s3reader.seek(0),
         lambda s3reader: s3reader.prefetch(),
     ],
-    ids=["read_size", "read_all", "readinto", "seek_forward", "prefetch"],
+    ids=["read_size", "read_all", "readinto", "seek_forward", "seek_start", "prefetch"],
 )
 def test_s3reader_raises_after_close(operation):
     s3reader = create_sequential_s3reader([b"1", b"2", b"3"])

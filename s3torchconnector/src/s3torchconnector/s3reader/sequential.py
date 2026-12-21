@@ -223,11 +223,12 @@ class SequentialS3Reader(S3Reader):
 
     def close(self) -> None:
         """
-        Close the reader and release its stream.
+        Close the reader and release its stream and buffer.
 
         Data the stream has downloaded but not yet returned sits in the CRT memory pool, which is
         shared by every request on the client. Dropping the stream releases it now rather than when
-        the reader is garbage collected.
+        the reader is garbage collected. Closing the buffer frees the data already read.
         """
         self._stream = None
+        self._buffer.close()
         super().close()
