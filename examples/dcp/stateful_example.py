@@ -140,7 +140,7 @@ def run(rank, world_size, region, s3_uri, device="cuda"):
         # Targets a throughput of 600 Gbps for data transfer
         # Suitable for high-bandwidth environments (P5/trn1 instances) and large model transfers
         throughput_target_gbps=600,
-        # Maximum number of retry attempts for failed operations
+        # Maximum number of attempts for failed operations, including the first attempt
         # Helps handle transient network issues or S3 throttling
         max_attempts=20,
     )

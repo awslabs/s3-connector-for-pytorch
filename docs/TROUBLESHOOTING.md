@@ -22,3 +22,17 @@ storage_reader = S3StorageReader(
     reader_constructor=S3ReaderConstructor.default()
 )
 ```
+
+### Reads stall while another reader is open
+
+A sequential reader, the default, keeps the data it has downloaded but not yet returned in its client's memory pool, which every request on that client shares. A reader that is read only partway and then kept open can fill the pool, so other reads on the same client make no progress until it is read to the end or closed. This affects readers from `S3Client.get_object()` and `S3Checkpoint.reader()`, and dataset transforms that return or keep the reader. DCP, Lightning, writers and `range_based()` readers are not affected.
+
+Close readers once you no longer need them, for example with `with`:
+
+```py
+from s3torchconnector import S3Checkpoint
+
+checkpoint = S3Checkpoint(region=REGION)
+with checkpoint.reader(CHECKPOINT_URI) as reader:
+    header = reader.read(1024)
+```
