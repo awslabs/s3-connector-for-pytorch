@@ -6,7 +6,6 @@
 ### Bug fixes
 * Consume mountpoint-s3-client changes with support for AWS profiles that use `role_arn` with `web_identity_token_file` (common in EKS IRSA setups), directly or through `source_profile` (awslabs/aws-c-auth#298)
 * Fix `max_attempts` in `S3ClientConfig` and the `AWS_MAX_ATTEMPTS` environment variable: a value of 1 still retried failed requests, and values above 64 made client creation panic (awslabs/mountpoint-s3#1996, awslabs/mountpoint-s3#2010)
-* Fix the default credentials provider chain, used when no `profile` is set, switching to a different AWS credentials source when the one in use fails to refresh credentials. Requests now fail until that source recovers (awslabs/mountpoint-s3#2049)
 
 ### Other changes
 * Bump PyO3 from 0.27.2 to 0.29.0
@@ -18,6 +17,7 @@
 * A partly read sequential reader that is kept open can stall other requests on the same client, because its unread data stays in the CRT memory pool (awslabs/mountpoint-s3#1481). Close it or use `with`. This affects readers from `S3Client.get_object()` and `S3Checkpoint.reader()`, and dataset transforms that return or keep the reader. DCP, Lightning, writers and `range_based()` readers are not affected.
 * `copy_object` on `S3Client` and `MountpointS3Client` now percent-encodes the source key, as it already did the destination key. Pass the plain key: a source key that you percent-encoded yourself is now encoded twice. This fixes copies of plain source keys with non-ASCII characters, spaces, `+`, `#`, `?` or a `%` followed by two hexadecimal digits, which used to fail (awslabs/mountpoint-s3#2077)
 * The client now fails with `S3Exception` when the `AWS_MAX_ATTEMPTS` environment variable is set to anything but a positive integer. Previously `0` gave 4 attempts and other values were ignored (awslabs/mountpoint-s3#1996)
+* The default credentials provider chain, used when no `profile` is set, now keeps using the first AWS credentials source that returns credentials. When that source fails to refresh credentials, requests fail until it recovers, instead of switching to another source (awslabs/mountpoint-s3#2049)
 
 ## v1.5.0 (February 20, 2026)
 
