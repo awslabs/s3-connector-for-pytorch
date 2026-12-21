@@ -15,7 +15,7 @@
 
 ### Breaking changes
 * Reading from a closed `SequentialS3Reader` now raises `ValueError`, as with other file objects, instead of reading on from the old stream
-* A partially-read stream that is kept open can stall other requests on the same client until it is read to the end or closed. GET data is now served from the CRT memory pool instead of being copied, which bounds memory use, but data that has not been read yet counts against the pool. Close readers that you have not read to the end once you no longer need them (awslabs/mountpoint-s3#1481)
+* A partly read sequential reader that is kept open can stall other requests on the same client, because its unread data stays in the CRT memory pool (awslabs/mountpoint-s3#1481). Close it or use `with`. This affects readers from `S3Client.get_object()` and `S3Checkpoint.reader()`, and dataset transforms that return or keep the reader. DCP, Lightning, writers and `range_based()` readers are not affected.
 * `copy_object` on `S3Client` and `MountpointS3Client` now percent-encodes the source key, as it already did the destination key. Pass the plain key: a source key that you percent-encoded yourself is now encoded twice. This fixes copies of plain source keys with non-ASCII characters, spaces, `+`, `#`, `?` or a `%` followed by two hexadecimal digits, which used to fail (awslabs/mountpoint-s3#2077)
 * The client now fails with `S3Exception` when the `AWS_MAX_ATTEMPTS` environment variable is set to anything but a positive integer. Previously `0` gave 4 attempts and other values were ignored (awslabs/mountpoint-s3#1996)
 
