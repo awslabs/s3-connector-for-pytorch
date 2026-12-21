@@ -18,7 +18,8 @@ class S3ClientConfig:
         8MiB by default (may change in future).
     unsigned(bool): Set to true to disable signing S3 requests.
     force_path_style(bool): forceful path style addressing for S3 client.
-    max_attempts(int): amount of retry attempts for retrieable errors.
+    max_attempts(int): Maximum number of attempts for a request that fails with retriable errors,
+        including the first attempt, so 1 disables retries. 10 by default.
     profile(str): Profile name to use for S3 authentication.
     requester_pays(bool): Set to true to send the `x-amz-request-payer: requester` header on all
         S3 requests, enabling access to Requester Pays buckets. Cannot be combined with
