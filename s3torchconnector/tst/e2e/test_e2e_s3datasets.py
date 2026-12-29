@@ -7,7 +7,16 @@ import pytest
 import torch
 from torch.utils.data import Dataset, DataLoader
 from torch.utils.data.datapipes.datapipe import MapDataPipe
-from torchdata.datapipes.iter import IterableWrapper, IterDataPipe
+
+# torchdata DataPipes are incompatible with torch >= 2.16.
+try:
+    from torchdata.datapipes.iter import IterableWrapper, IterDataPipe
+
+    _TORCHDATA_AVAILABLE = True
+except ImportError:
+    IterableWrapper = None
+    IterDataPipe = None
+    _TORCHDATA_AVAILABLE = False
 
 from s3torchconnector import (
     S3IterableDataset,
@@ -52,6 +61,10 @@ def test_s3mapdataset_images_10_from_prefix(
         assert dataset[index].read() == image_directory[key]
 
 
+@pytest.mark.skipif(
+    not _TORCHDATA_AVAILABLE,
+    reason="torchdata DataPipes are incompatible with this torch version",
+)
 @pytest.mark.parametrize(
     "batch_size, expected_batch_count",
     [(1, 10), (2, 5), (4, 3), (10, 1)],
@@ -80,6 +93,10 @@ def test_dataloader_10_images_s3iterable_dataset(
     _compare_dataloaders(local_dataloader, s3_dataloader, expected_batch_count)
 
 
+@pytest.mark.skipif(
+    not _TORCHDATA_AVAILABLE,
+    reason="torchdata DataPipes are incompatible with this torch version",
+)
 @pytest.mark.parametrize(
     "batch_size, expected_batch_count",
     [(1, 10), (2, 5), (4, 3), (10, 1)],

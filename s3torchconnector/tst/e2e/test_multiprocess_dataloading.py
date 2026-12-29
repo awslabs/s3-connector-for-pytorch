@@ -9,7 +9,15 @@ from typing import Callable, TYPE_CHECKING
 
 import pytest
 from torch.utils.data import DataLoader, get_worker_info
-from torchdata.datapipes.iter import IterableWrapper
+
+# torchdata DataPipes are incompatible with torch >= 2.16.
+try:
+    from torchdata.datapipes.iter import IterableWrapper
+
+    _TORCHDATA_AVAILABLE = True
+except ImportError:
+    IterableWrapper = None
+    _TORCHDATA_AVAILABLE = False
 
 from s3torchconnector import (
     S3IterableDataset,
@@ -67,6 +75,10 @@ reader_constructors = [
 test_args = list(product(sorted(start_methods), dataset_builders, reader_constructors))
 
 
+@pytest.mark.skipif(
+    not _TORCHDATA_AVAILABLE,
+    reason="torchdata DataPipes are incompatible with this torch version",
+)
 @pytest.mark.parametrize("start_method, dataset_builder, reader_constructor", test_args)
 def test_s3iterable_dataset_multiprocess_torchdata(
     start_method: str,

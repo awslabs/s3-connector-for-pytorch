@@ -144,7 +144,12 @@ def _test_save(
         save_with_byteorder(data, s3_writer, byteorder, use_modern_pytorch_format)
 
     serialised = BytesIO(b"".join(client.get_object(TEST_BUCKET, TEST_KEY)))
-    assert equal(load_with_byteorder(serialised, byteorder), data)
+    assert equal(
+        load_with_byteorder(
+            serialised, byteorder, weights_only=use_modern_pytorch_format
+        ),
+        data,
+    )
 
 
 def _test_load(
@@ -167,4 +172,9 @@ def _test_load(
 
     s3reader = checkpoint.reader(f"s3://{TEST_BUCKET}/{TEST_KEY}")
 
-    assert equal(load_with_byteorder(s3reader, byteorder), data)
+    assert equal(
+        load_with_byteorder(
+            s3reader, byteorder, weights_only=use_modern_pytorch_format
+        ),
+        data,
+    )

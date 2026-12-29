@@ -8,10 +8,16 @@ from pathlib import Path
 from typing import Optional, List
 
 import hydra
-import torchdata  # type: ignore
 from omegaconf import DictConfig
 from torch.utils.data import DataLoader, Dataset, default_collate
-from torchdata.datapipes.utils import StreamWrapper  # type: ignore
+
+try:
+    # torchdata DataPipes are incompatible with torch >= 2.16.
+    import torchdata  # type: ignore
+    from torchdata.datapipes.utils import StreamWrapper  # type: ignore
+except ImportError:
+    torchdata = None  # type: ignore
+    StreamWrapper = None  # type: ignore
 
 from s3torchbenchmarking.benchmark_utils import ExperimentResult
 from s3torchbenchmarking.models import (
