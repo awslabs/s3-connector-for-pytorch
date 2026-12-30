@@ -21,6 +21,10 @@ def save_with_byteorder(data, fobj, byteorder: str, use_modern_pytorch_format: b
         torch.save(data, fobj, _use_new_zipfile_serialization=use_modern_pytorch_format)
 
 
-def load_with_byteorder(fobj, byteorder):
+def load_with_byteorder(fobj, byteorder, weights_only: bool = True):
+    # torch refuses weights_only=True on a checkpoint saved with
+    # _use_new_zipfile_serialization=False (the legacy, non-zipfile format),
+    # so callers pass weights_only=use_modern_pytorch_format to match how the
+    # checkpoint was saved.
     with _patch_byteorder(byteorder):
-        return torch.load(fobj, weights_only=True)
+        return torch.load(fobj, weights_only=weights_only)
